@@ -1,610 +1,277 @@
-
 <!doctype html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101827">
+<meta name="theme-color" content="#111827">
 <title>VAGENCE 2.0 — Gestion de guilde</title>
 <style>
-:root{color-scheme:dark;--panel:#151d30;--line:#2b3852;--txt:#eef3ff;--muted:#9baac4;--good:#74d6a0;--bad:#ff9c9c;--accent:#dbe5ff}
-*{box-sizing:border-box}
-body{margin:0;background:linear-gradient(140deg,#0b1020,#121a2b 55%,#0b1020);color:var(--txt);font:15px system-ui,Arial,sans-serif}
-header{padding:20px 16px;border-bottom:1px solid var(--line);background:#0b1020}
-main{max-width:1050px;margin:22px auto;padding:0 14px 50px}
-.wrap{max-width:1050px;margin:auto}
-h1{font-size:21px;letter-spacing:.08em;margin:0}
-header p,.muted,.note{color:var(--muted)}
-header p{font-size:13px;margin:5px 0 0}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:17px;margin-bottom:15px;box-shadow:0 12px 35px #0002}
-h2{font-size:17px;margin:0 0 13px}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.between{justify-content:space-between}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.stat{background:#0e1728;border:1px solid var(--line);padding:13px;border-radius:12px}
-.stat strong{display:block;font-size:23px;margin-top:4px}
-label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
-input,select,button{font:inherit;border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:#0e1728;color:var(--txt);min-width:0}
-input[type=number]{width:100%}
-button{cursor:pointer;background:#1d2940}
-button.primary{background:var(--accent);color:#101827;border-color:var(--accent);font-weight:700}
-button:disabled{opacity:.45;cursor:not-allowed}
-.field{flex:1;min-width:135px}
-.status{padding:10px 12px;border-radius:10px;background:#0e1728;color:var(--muted);margin-top:10px}
-.status.good{color:var(--good)}
-.status.bad{color:var(--bad)}
-.hidden{display:none!important}
-.pill{display:inline-block;border-radius:99px;background:#26344e;padding:4px 9px;font-size:12px}
-.note{font-size:13px;line-height:1.5}
-.member-card{background:#0e1728;border:1px solid var(--line);padding:16px;border-radius:14px}
-.member-title{font-size:20px;font-weight:750}
-.score-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}
-.score-grid>div{min-width:0}
-.progress{height:8px;background:#27334a;border-radius:20px;overflow:hidden;margin-top:8px}
-.progress span{display:block;height:100%;background:#b7c8ff}
-.table-wrap{overflow:auto}
-table{width:100%;border-collapse:collapse}
-th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
-th{font-size:12px;color:var(--muted);text-transform:uppercase}
-td:last-child{text-align:right}
-.actions{display:flex;gap:7px;justify-content:flex-end;flex-wrap:wrap}
-.small{font-size:12px}
-.login{max-width:430px;margin:40px auto}
-.danger{color:#ffc1c1;border-color:#743f4a}
-@media(max-width:700px){.grid{grid-template-columns:1fr 1fr}.score-grid{grid-template-columns:1fr 1fr}}
-@media(max-width:430px){.grid,.score-grid{grid-template-columns:1fr}.panel{padding:13px}}
+:root{color-scheme:dark;--bg:#0b1020;--panel:#151d30;--panel2:#1d2940;--line:#2b3852;--txt:#eef3ff;--muted:#9baac4;--accent:#b7c8ff;--good:#74d6a0;--bad:#ff9c9c}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(140deg,#0b1020,#121a2b 55%,#0b1020);color:var(--txt);font:15px system-ui,Arial,sans-serif}
+header{padding:22px 18px;border-bottom:1px solid var(--line);background:#0b1020cc;position:sticky;top:0;z-index:2;backdrop-filter:blur(12px)}
+.wrap{max-width:1100px;margin:auto;padding:0 16px}h1{margin:0;font-size:22px;letter-spacing:.08em}header p{margin:5px 0 0;color:var(--muted);font-size:13px}
+main{max-width:1100px;margin:24px auto;padding:0 16px 50px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 12px 35px #0002}
+h2{font-size:17px;margin:0 0 14px}.muted{color:var(--muted)}.small{font-size:12px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
+input,select,button{font:inherit;border-radius:10px;border:1px solid var(--line);padding:11px 12px;background:#0e1728;color:var(--txt)}input,select{min-width:0}input[type=number]{width:115px}button{cursor:pointer;background:var(--panel2)}button.primary{background:#dbe5ff;color:#101827;border-color:#dbe5ff;font-weight:700}button.danger{border-color:#743f4a;color:#ffc1c1}button:disabled{opacity:.5;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.stat{padding:14px;background:#0e1728;border:1px solid var(--line);border-radius:12px}.stat strong{display:block;font-size:24px;margin-top:4px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em}td:last-child{text-align:right}.table-wrap{overflow:auto}
+.status{padding:9px 11px;border-radius:10px;background:#0e1728;color:var(--muted);margin:10px 0}.status.good{color:var(--good)}.status.bad{color:var(--bad)}
+.hidden{display:none!important}.pill{display:inline-block;padding:4px 8px;border-radius:99px;background:#26344e;color:#dbe5ff;font-size:12px}.actions{display:flex;gap:7px;justify-content:flex-end;flex-wrap:wrap}
+.login{max-width:430px;margin:40px auto}.note{line-height:1.55;color:var(--muted)}.member-name{font-weight:650}.points{font-variant-numeric:tabular-nums}
+@media(max-width:700px){.grid{grid-template-columns:1fr 1fr}header{position:static}h1{font-size:19px}.panel{padding:14px}th,td{padding:9px 6px}}
+@media(max-width:420px){.grid{grid-template-columns:1fr}.row>*{flex:1}.row button{flex:0 0 auto}}
+@media print{body{background:white;color:#111}header,#loginPanel,button,.panel{box-shadow:none} .panel{break-inside:avoid;background:white;color:#111;border:1px solid #ccc} .muted,.note{color:#444!important}#weeklyReport .stat{background:white;color:#111;border:1px solid #ccc}#weeklyReport .pill{color:#111;background:#eee}}
 </style>
 </head>
 <body>
-
-<header>
-<div class="wrap">
-<h1>VAGENCE 2.0</h1>
-<p>Suivi individuel · Activités hebdomadaires · Guerres de guilde · Classements</p>
-</div>
-</header>
-
+<header><div class="wrap"><h1>VAGENCE 2.0</h1><p>Gestion des membres · Activités · Guerres · Classements hebdomadaires</p></div></header>
 <main>
-
 <section id="loginPanel" class="panel login">
 <h2>Accès administrateur</h2>
-<p class="note">Accès réservé aux trois administrateurs autorisés.</p>
-<label for="adminUsername">Administrateur</label>
-<select id="adminUsername" style="width:100%">
-<option value="HACKEN">HACKEN — ADM 01</option>
-<option value="DARCK KAY">DARCK KAY — ADM 02</option>
-<option value="PALADIN">PALADIN — ADM 03</option>
-</select>
-<div style="height:9px"></div>
-<label for="password">Mot de passe</label>
-<div class="row">
-<input id="password" type="password" autocomplete="current-password" placeholder="Mot de passe" style="flex:1">
-<button id="loginBtn" class="primary">Connexion</button>
-</div>
+<p class="note">Accès réservé aux administrateurs autorisés de VAGENCE 2.0.</p>
+<div class="row"><select id="adminUsername" style="flex:1;width:100%"><option value="HACKEN">HACKEN — ADM 01</option><option value="DARCK KAY">DARCK KAY — ADM 02</option><option value="PALADIN">PALADIN — ADM 03</option></select></div>
+<div class="row" style="margin-top:9px"><input id="password" type="password" placeholder="Mot de passe" autocomplete="current-password" style="flex:1;width:100%"><button id="loginBtn" class="primary">Connexion</button></div>
 <div id="loginStatus" class="status">En attente de connexion.</div>
 </section>
 
 <section id="appPanel" class="hidden">
-
 <div class="panel">
-<div class="row between">
-<div>
-<h2>Tableau de bord</h2>
-<span id="adminLabel" class="muted small"></span>
+<div class="row between"><div><h2 style="margin-bottom:4px">Tableau de bord</h2><span class="muted small" id="adminLabel"></span></div><button id="logoutBtn">Déconnexion</button></div>
+<div class="grid" style="margin-top:15px">
+<div class="stat"><span class="muted small">Membres actifs</span><strong id="memberCount">0</strong></div>
+<div class="stat"><span class="muted small">Points enregistrés cette semaine</span><strong id="totalPoints">0</strong></div>
+<div class="stat"><span class="muted small">Objectif collectif</span><strong id="collectiveGoal">100 000</strong></div>
 </div>
-<button id="logoutBtn">Déconnexion</button>
-</div>
-
-<div class="grid">
-<div class="stat">
-<span class="muted small">Membres actifs</span>
-<strong id="memberCount">20</strong>
-</div>
-<div class="stat">
-<span class="muted small">Points d’activités</span>
-<strong id="activityTotal">0</strong>
-</div>
-<div class="stat">
-<span class="muted small">Objectif collectif</span>
-<strong id="collectiveGoal">100 000</strong>
-</div>
-</div>
-
-<div class="row between" style="margin-top:14px">
-<label for="weekInput">Semaine suivie</label>
-<input id="weekInput" type="week">
-</div>
-<p id="weekState" class="note">Les guerres sont comptées séparément des activités.</p>
+<div class="row between" style="margin-top:16px"><label class="small muted" for="weekInput">Semaine suivie</label><input id="weekInput" type="week"></div>
 </div>
 
 <div class="panel">
-<div class="row between">
-<h2>Saisie membre par membre</h2>
-<span id="memberCounter" class="pill">Membre 1 / 20</span>
-</div>
-
-<div class="member-card">
-<div class="row between">
-<div>
-<div id="currentMemberName" class="member-title">—</div>
-<div class="muted small">Saisis les quatre résultats de ce membre, puis passe au suivant.</div>
-</div>
-<span id="memberProgressLabel" class="pill">0 / 5 000 activités</span>
-</div>
-
-<div class="progress">
-<span id="memberProgressBar" style="width:0%"></span>
-</div>
-
-<div class="score-grid">
-<div>
-<label for="activityInput">Activités de la semaine</label>
-<input id="activityInput" type="number" min="0" step="1" placeholder="0">
-</div>
-<div>
-<label for="wednesdayInput">Guerre mercredi</label>
-<input id="wednesdayInput" type="number" min="0" step="1" placeholder="0">
-</div>
-<div>
-<label for="fridayInput">Guerre vendredi</label>
-<input id="fridayInput" type="number" min="0" step="1" placeholder="0">
-</div>
-<div>
-<label for="saturdayInput">Guerre samedi</label>
-<input id="saturdayInput" type="number" min="0" step="1" placeholder="0">
-</div>
-</div>
-
-<div style="margin-top:13px">
-<label for="memberNote">Observation (facultatif)</label>
-<input id="memberNote" type="text" placeholder="Observation sur ce membre" style="width:100%">
-</div>
-
-<div class="row between" style="margin-top:14px">
-<button id="previousMember">← Précédent</button>
+<h2>Enregistrer les points</h2>
 <div class="row">
-<button id="saveMember" class="primary">Enregistrer</button>
-<button id="saveNext" class="primary">Enregistrer et suivant →</button>
+<select id="pointMember" style="flex:1;min-width:190px"></select>
+<input id="pointValue" type="number" min="0" step="1" placeholder="Points">
+<input id="pointNote" type="text" placeholder="Note (facultatif)" style="flex:1">
+<button id="savePoints" class="primary">Enregistrer</button>
 </div>
-</div>
-<div id="entryStatus" class="status">Sélectionne un membre et saisis ses points.</div>
-</div>
-
-<p class="note">Les 5 000 points concernent uniquement les activités. Les points des trois guerres restent dans leurs classements propres.</p>
-</div>
-
-<div class="panel">
-<h2>Classement des activités — objectif 5 000 points</h2>
-<div class="table-wrap">
-<table>
-<thead><tr><th>#</th><th>Membre</th><th>Points</th><th>Progression</th><th>Statut</th></tr></thead>
-<tbody id="activityRanking"></tbody>
-</table>
-</div>
+<p class="note small">Les saisies sont synchronisées en temps réel entre les administrateurs. Les points ajoutés sont cumulés pour le membre et la semaine sélectionnée.</p>
+<div id="pointStatus" class="status">Prêt.</div>
 </div>
 
 <div class="panel">
-<h2>Classements des guerres</h2>
-<div id="warRankings"></div>
-</div>
-
-<div class="panel">
-<div class="row between">
-<h2>Historique des semaines clôturées</h2>
-<span class="pill">Archives</span>
-</div>
-<div class="table-wrap">
-<table>
-<thead><tr><th>Semaine</th><th>Clôture</th><th>Activités</th><th>Guerres</th></tr></thead>
-<tbody id="archivesBody">
-<tr><td colspan="4" class="muted">Aucune archive chargée.</td></tr>
-</tbody>
-</table>
-</div>
-<p class="note">La clôture automatique côté site est effectuée au premier accès administrateur après le changement de semaine. Pour une clôture garantie exactement dimanche à minuit même si personne n’ouvre le site, il faut ajouter une fonction planifiée côté serveur Firebase.</p>
-</div>
-
-<div class="panel">
-<div class="row between">
-<h2>Gestion des membres</h2>
-<span class="muted small">Ajouter · Renommer · Désactiver</span>
-</div>
+<h2>Guerres de guilde — saisie par journée</h2>
+<p class="note small">Enregistre séparément les points de chaque membre pour mercredi, vendredi et samedi. Ces points ne sont pas ajoutés aux 5 000 points des activités.</p>
 <div class="row">
-<input id="newMember" placeholder="Nom du membre" style="flex:1">
-<button id="addMember" class="primary">Ajouter</button>
+<select id="warDay" style="flex:1;min-width:160px"><option value="wednesday">Mercredi</option><option value="friday">Vendredi</option><option value="saturday">Samedi</option></select>
+<select id="warMember" style="flex:1;min-width:190px"></select>
+<input id="warValue" type="number" min="0" step="1" placeholder="Points de guerre">
+<input id="warNote" type="text" placeholder="Note (facultatif)" style="flex:1">
+<button id="saveWar" class="primary">Enregistrer la guerre</button>
 </div>
-<div id="memberStatus" class="status">Les membres officiels seront chargés au premier lancement.</div>
-<div class="table-wrap">
-<table>
-<thead><tr><th>Membre</th><th>Actions</th></tr></thead>
-<tbody id="membersBody"></tbody>
-</table>
-</div>
+<div id="warStatus" class="status">Choisis le jour, le membre et ses points.</div>
+<div class="table-wrap"><table><thead><tr><th>Membre</th><th>Mercredi</th><th>Vendredi</th><th>Samedi</th><th>Total guerre</th></tr></thead><tbody id="warTableBody"></tbody></table></div>
 </div>
 
 <div class="panel">
-<h2>Règles de guilde</h2>
+<h2>Classement hebdomadaire</h2><span class="pill">Objectif : 5 000 pts / membre</span></div>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>Membre</th><th>Points</th><th>Progression</th><th>Statut</th></tr></thead><tbody id="rankingBody"></tbody></table></div>
+</div>
+
+<div class="panel">
+<div class="row between"><h2>Fiche des performances de la semaine</h2><button id="createReport" class="primary">Créer la fiche de la semaine</button></div>
+<p class="note small">La fiche compare les activités de la guilde à la semaine précédente, calcule l'évolution en points et en pourcentage, et affiche les classements individuels des activités et des guerres.</p>
+<div id="reportStatus" class="status">Sélectionne une semaine puis crée sa fiche.</div>
+<div id="weeklyReport" class="hidden"></div>
+</div>
+
+<div class="panel">
+<div class="row between"><h2>Gestion des membres</h2><span class="muted small">Ajouter · Modifier · Supprimer</span></div>
+<div class="row"><input id="newMember" placeholder="Nom du membre" style="flex:1"><button id="addMember" class="primary">Ajouter</button></div>
+<div id="memberStatus" class="status">Les membres officiels sont préchargés au premier lancement.</div>
+<div class="table-wrap"><table><thead><tr><th>Membre</th><th>Actions</th></tr></thead><tbody id="membersBody"></tbody></table></div>
+</div>
+
+<div class="panel">
+<h2>Règles de la guilde</h2>
 <ul class="note">
-<li>Objectif des activités : 5 000 points minimum par membre et par semaine.</li>
-<li>Guerres obligatoires mercredi, vendredi et samedi, de 19 h à 22 h 30.</li>
-<li>Les points des guerres ne sont pas ajoutés aux points d’activités.</li>
-<li>Pendant la guerre, aucun autre mode, sauf Loup solitaire 1v1 si le membre est seul ou attend ses coéquipiers.</li>
-<li>Respect obligatoire entre les membres.</li>
-<li>Les nouveaux passent un 1v1 et mettent le tag ᴠɢ㊝ sous 48 h (ou jouent en duo s’ils n’ont pas de carte de changement de pseudo).</li>
-<li>Lundi : Monday et chill.</li>
+<li>Objectif hebdomadaire : minimum <b>5 000 points par membre</b>.</li>
+<li>Guerres de guilde obligatoires : mercredi, vendredi et samedi, de <b>19 h à 22 h 30</b>.</li>
+<li>Pendant la guerre de guilde, aucun autre mode n’est autorisé.</li>
+<li>Exception : si un membre est seul ou attend ses coéquipiers, il peut jouer en <b>Loup solitaire 1v1</b>.</li>
+<li>Respect obligatoire entre les membres : insultes et manque de respect interdits.</li>
+<li>Les nouveaux doivent réussir un 1v1 avant intégration. Ils disposent de 48 h pour mettre le tag <b>ᴠɢ㊝</b> (ou jouer en duo s’ils n’ont pas de carte de changement de pseudo).</li>
+<li>Le lundi est réservé au repos : <b>Monday et chill</b>.</li>
 </ul>
 </div>
-
 </section>
 </main>
 
 <script type="module">
-import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import {getDatabase,ref,get,set,update,onValue,runTransaction} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js';
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getDatabase, ref, get, set, update, remove, push, onValue, runTransaction } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
-const firebaseConfig={
-apiKey:'AIzaSyDaaPBwLr6QkcBrz69DlYPriMXK6nczWX0',
-authDomain:'vagence-7867.firebaseapp.com',
-databaseURL:'https://vagence-7867-default-rtdb.europe-west1.firebasedatabase.app',
-projectId:'vagence-7867',
-storageBucket:'vagence-7867.firebasestorage.app',
-messagingSenderId:'927183476880',
-appId:'1:927183476880:web:d8dcccddfbba9a0256e015'
+/* Remplace ces valeurs par la configuration de ton application Web Firebase. */
+const firebaseConfig = {
+  apiKey: "AIzaSyDaaPBwLr6QkcBrz69DlYPriMXK6nczWX0",
+  authDomain: "vagence-7867c.firebaseapp.com",
+  databaseURL: "https://vagence-7867c-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "vagence-7867c",
+  storageBucket: "vagence-7867c.firebasestorage.app",
+  messagingSenderId: "927183476880",
+  appId: "1:927183476880:web:d8dcccddfbba9a0256e015"
 };
 
-// IMPORTANT : remplace ces trois adresses par les vraies adresses Firebase Authentication.
-const ADMIN_EMAILS={
-'HACKEN':'hacken@vagence-7867c.firebaseapp.com',
-'DARCK KAY':'darckkay@vagence-7867c.firebaseapp.com',
-'PALADIN':'paladin@vagence-7867c.firebaseapp.com'
-};
-
-const OFFICIAL=[
-'ᴠɢ㊝ NOVA','ᴠɢ㊝ HACKEN','ᴠɢ㊝ OSCAR','ᴠɢ㊝ DARCK KAY',
-'ᴠɢ㊝ MESSI','ᴠɢ㊝ ORSTED','ᴠɢ㊝ SKAILLEUR','ᴠɢ㊝ ARTAROTH',
-'ᴠɢ㊝ NO FAVE','ᴠɢ㊝ PALADIN','ᴠɢ㊝ VOLDASH','ᴠɢ㊝ PEDRO',
-'ᴠɢ㊝ VENOM','ᴠɢ㊝ BEN ZK','ᴠɢ㊝ SCARLABOA','ᴠɢ㊝ KANDEBOY',
-'ᴠɢ㊝ KING JL','ᴠɢ㊝ SHADOW ALEX','ᴠɢ㊝ NOX PRO','ᴠɢ㊝ DRACK'
+const OFFICIAL = [
+"ᴠɢ㊝ NOVA","ᴠɢ㊝ HACKEN","ᴠɢ㊝ OSCAR","ᴠɢ㊝ DARCK KAY","ᴠɢ㊝ MESSI",
+"ᴠɢ㊝ ORSTED","ᴠɢ㊝ SKAILLEUR","ᴠɢ㊝ ARTAROTH","ᴠɢ㊝ NO FAVE","ᴠɢ㊝ PALADIN",
+"ᴠɢ㊝ VOLDASH","ᴠɢ㊝ PEDRO","ᴠɢ㊝ VENOM","ᴠɢ㊝ BEN ZK","ᴠɢ㊝ SCARLABOA",
+"ᴠɢ㊝ KANDEBOY","ᴠɢ㊝ KING JL","ᴠɢ㊝ SHADOW ALEX","ᴠɢ㊝ NOX PRO","ᴠɢ㊝ DRACK"
 ];
 
-const $=id=>document.getElementById(id);
-const app=initializeApp(firebaseConfig);
-const auth=getAuth(app);
-const db=getDatabase(app);
-const DAYS=['wednesday','friday','saturday'];
-const DAY_NAMES={wednesday:'Mercredi',friday:'Vendredi',saturday:'Samedi'};
+const $ = id => document.getElementById(id);
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
+let members = {};
+let currentWeek = "";
+let stopMembers = null, stopPoints = null;
 
-let members={},memberIds=[],memberIndex=0,records={},stops=[],currentUser=null;
-
-function isoWeek(date=new Date()){
-const d=new Date(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate()));
-d.setUTCDate(d.getUTCDate()+4-(d.getUTCDay()||7));
-const yearStart=new Date(Date.UTC(d.getUTCFullYear(),0,1));
-const week=Math.ceil((((d-yearStart)/86400000)+1)/7);
-return `${d.getUTCFullYear()}-W${String(week).padStart(2,'0')}`;
+function weekNow(){
+  const d = new Date(); const day=(d.getUTCDay()+6)%7; d.setUTCDate(d.getUTCDate()-day+3);
+  const first=new Date(Date.UTC(d.getUTCFullYear(),0,4)); const week=1+Math.round(((d-first)/86400000-3+((first.getUTCDay()+6)%7))/7);
+  return `${d.getUTCFullYear()}-W${String(week).padStart(2,"0")}`;
 }
-
-function previousIsoWeek(week){
-const [y,w]=week.split('-W').map(Number);
-const d=new Date(Date.UTC(y,0,4+(w-1)*7));
-d.setUTCDate(d.getUTCDate()-7);
-return isoWeek(d);
-}
-
-function msg(id,text,kind=''){
-const el=$(id);
-el.textContent=text;
-el.className='status '+kind;
-}
-
-function escapeHtml(s){
-return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-
-function weekPath(w=$('weekInput').value){return `weeks/${w}`;}
-function activeMembers(){return memberIds.filter(id=>members[id]&&members[id].active!==false);}
+function slug(s){return s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"") || "membre";}
+function setStatus(id,msg,kind=""){const el=$(id);el.textContent=msg;el.className="status "+kind;}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function selectedWeek(){return $("weekInput").value || weekNow();}
+function pointsPath(){return `weeks/${selectedWeek()}/points`;}
 
 async function seedMembers(){
-const s=await get(ref(db,'members'));
-if(!s.exists()){
-const data={};
-OFFICIAL.forEach((name,i)=>data[`m${String(i+1).padStart(2,'0')}`]={name,active:true,createdAt:Date.now()});
-await set(ref(db,'members'),data);
+  const snap=await get(ref(db,"members"));
+  if(!snap.exists()){
+    const initial={};
+    OFFICIAL.forEach((name,i)=>{initial[`m${String(i+1).padStart(2,"0")}`]={name,active:true,createdAt:Date.now()};});
+    await set(ref(db,"members"),initial);
+  }
 }
-}
-
-function loadMember(){
-const id=memberIds[memberIndex];
-if(!id)return;
-const m=members[id],r=records[id]||{};
-$('currentMemberName').textContent=m.name;
-$('memberCounter').textContent=`Membre ${memberIndex+1} / ${memberIds.length}`;
-$('activityInput').value=r.activityPoints??r.legacyActivityPoints??'';
-$('wednesdayInput').value=r.wars?.wednesday??'';
-$('fridayInput').value=r.wars?.friday??'';
-$('saturdayInput').value=r.wars?.saturday??'';
-$('memberNote').value=r.note||'';
-$('previousMember').disabled=memberIndex===0;
-$('saveNext').textContent=memberIndex===memberIds.length-1?'Enregistrer et terminer':'Enregistrer et suivant →';
-updateMemberProgress();
-}
-
-function updateMemberProgress(){
-const v=Number($('activityInput').value)||0;
-const p=Math.min(100,Math.round(v/5000*100));
-$('memberProgressLabel').textContent=`${v.toLocaleString('fr-FR')} / 5 000 activités`;
-$('memberProgressBar').style.width=p+'%';
-}
-
-['activityInput','wednesdayInput','fridayInput','saturdayInput'].forEach(id=>{
-$(id).addEventListener('input',()=>{if(id==='activityInput')updateMemberProgress();});
-});
-
-async function saveCurrent(goNext=false){
-const id=memberIds[memberIndex];
-if(!id)return;
-
-const vals=['activityInput','wednesdayInput','fridayInput','saturdayInput']
-.map(k=>$(k).value.trim()===''?0:Number($(k).value));
-
-if(vals.some(v=>!Number.isSafeInteger(v)||v<0)){
-msg('entryStatus','Saisis uniquement des nombres entiers positifs ou zéro.','bad');
-return;
-}
-
-const [activityPoints,wednesday,friday,saturday]=vals;
-const record={
-activityPoints,
-wars:{wednesday,friday,saturday},
-note:$('memberNote').value.trim(),
-updatedAt:Date.now(),
-updatedBy:currentUser.uid
-};
-
-try{
-await set(ref(db,`${weekPath()}/memberScores/${id}`),record);
-records[id]=record;
-msg('entryStatus',`Résultats de ${members[id].name} enregistrés.`,'good');
-renderAll();
-
-if(goNext){
-if(memberIndex<memberIds.length-1){
-memberIndex++;
-loadMember();
-}else{
-msg('entryStatus','Tous les membres ont été parcourus. Les résultats sont enregistrés.','good');
-}
-}
-}catch(e){
-msg('entryStatus',`Enregistrement impossible : ${e.message}`,'bad');
-}
-}
-
-function renderActivityRanking(){
-const rows=activeMembers().map(id=>({
-id,
-name:members[id].name,
-points:Number(records[id]?.activityPoints??records[id]?.legacyActivityPoints??0)
-})).sort((a,b)=>b.points-a.points||a.name.localeCompare(b.name,'fr'));
-
-$('activityTotal').textContent=rows.reduce((s,r)=>s+r.points,0).toLocaleString('fr-FR');
-$('collectiveGoal').textContent=(rows.length*5000).toLocaleString('fr-FR');
-
-$('activityRanking').innerHTML=rows.map((r,i)=>{
-const p=Math.min(100,Math.round(r.points/5000*100));
-return `<tr>
-<td>${i+1}</td>
-<td>${escapeHtml(r.name)}</td>
-<td>${r.points.toLocaleString('fr-FR')}</td>
-<td>${p}%</td>
-<td>${r.points>=5000?'<span class="pill">Atteint</span>':'<span class="muted">En cours</span>'}</td>
-</tr>`;
-}).join('');
-}
-
-function renderWarRankings(){
-$('warRankings').innerHTML=DAYS.map(day=>{
-const rows=activeMembers().map(id=>({
-name:members[id].name,
-points:Number(records[id]?.wars?.[day]||0)
-})).sort((a,b)=>b.points-a.points||a.name.localeCompare(b.name,'fr'));
-
-const total=rows.reduce((s,r)=>s+r.points,0);
-
-return `<h3>${DAY_NAMES[day]} — total : ${total.toLocaleString('fr-FR')} pts</h3>
-<div class="table-wrap">
-<table>
-<thead><tr><th>#</th><th>Membre</th><th>Points</th></tr></thead>
-<tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${escapeHtml(r.name)}</td><td>${r.points.toLocaleString('fr-FR')}</td></tr>`).join('')}</tbody>
-</table>
-</div>`;
-}).join('');
-}
-
 function renderMembers(){
-const active=activeMembers();
-$('memberCount').textContent=active.length;
-memberIds=active;
-
-if(memberIndex>=memberIds.length)memberIndex=Math.max(0,memberIds.length-1);
-
-$('membersBody').innerHTML=Object.entries(members).map(([id,m])=>`
-<tr>
-<td>${escapeHtml(m.name)} ${m.active===false?'<span class="pill">Inactif</span>':''}</td>
-<td><div class="actions">
-<button data-rename="${escapeHtml(id)}">Renommer</button>
-<button class="danger" data-toggle="${escapeHtml(id)}">${m.active===false?'Réactiver':'Désactiver'}</button>
-</div></td>
-</tr>`).join('');
-
-$('membersBody').querySelectorAll('[data-rename]').forEach(b=>b.onclick=async()=>{
-const id=b.dataset.rename;
-const n=prompt('Nouveau pseudo :',members[id].name);
-if(n&&n.trim())await update(ref(db,`members/${id}`),{name:n.trim()});
-});
-
-$('membersBody').querySelectorAll('[data-toggle]').forEach(b=>b.onclick=async()=>{
-const id=b.dataset.toggle;
-const active=members[id].active===false;
-if(confirm(`${active?'Réactiver':'Désactiver'} ${members[id].name} ?`))
-await update(ref(db,`members/${id}`),{active});
-});
-
-loadMember();
+  const active=Object.entries(members).filter(([,m])=>m && m.active!==false).sort((a,b)=>a[1].name.localeCompare(b[1].name,"fr"));
+  $("memberCount").textContent=active.length;
+  const options=active.map(([id,m])=>`<option value="${esc(id)}">${esc(m.name)}</option>`).join("");
+  $("pointMember").innerHTML=options; $("warMember").innerHTML=options;
+  renderWarTable();
+  $("membersBody").innerHTML=Object.entries(members).filter(([,m])=>m).sort((a,b)=>a[1].name.localeCompare(b[1].name,"fr")).map(([id,m])=>`<tr><td class="member-name">${esc(m.name)} ${m.active===false?'<span class="pill">Inactif</span>':''}</td><td><div class="actions"><button data-edit="${esc(id)}">Modifier</button><button class="danger" data-delete="${esc(id)}">Supprimer</button></div></td></tr>`).join("");
+  $("membersBody").querySelectorAll("[data-edit]").forEach(b=>b.onclick=async()=>{
+    const id=b.dataset.edit; const old=members[id]?.name||""; const name=prompt("Nouveau nom du membre :",old);
+    if(name && name.trim()) await update(ref(db,`members/${id}`),{name:name.trim()});
+  });
+  $("membersBody").querySelectorAll("[data-delete]").forEach(b=>b.onclick=async()=>{
+    const id=b.dataset.delete; if(confirm(`Supprimer ${members[id]?.name||"ce membre"} ? Les points historiques sont conservés.`)) await update(ref(db,`members/${id}`),{active:false});
+  });
+}
+function renderRanking(pointData={}){
+  const rows=Object.entries(members).filter(([,m])=>m && m.active!==false).map(([id,m])=>({id,name:m.name,points:Number(pointData[id]?.total||0)})).sort((a,b)=>b.points-a.points||a.name.localeCompare(b.name));
+  $("totalPoints").textContent=rows.reduce((s,r)=>s+r.points,0).toLocaleString("fr-FR");
+  $("collectiveGoal").textContent=(rows.length*5000).toLocaleString("fr-FR");
+  $("rankingBody").innerHTML=rows.map((r,i)=>{const pct=Math.min(100,Math.round(r.points/5000*100));return `<tr><td>${i+1}</td><td class="member-name">${esc(r.name)}</td><td class="points">${r.points.toLocaleString("fr-FR")}</td><td>${pct}%</td><td>${r.points>=5000?'<span class="pill">Objectif atteint</span>':'<span class="muted">En cours</span>'}</td></tr>`}).join("");
+}
+function getWeekData(){return window.__weekData||{};}
+function renderWarTable(){
+  const data=getWeekData(), wars=data.wars||{};
+  const active=Object.entries(members).filter(([,m])=>m&&m.active!==false).sort((a,b)=>a[1].name.localeCompare(b[1].name,"fr"));
+  const days=["wednesday","friday","saturday"];
+  $("warTableBody").innerHTML=active.map(([id,m])=>{
+    const vals=days.map(d=>Number(wars[d]?.[id]?.total||0));
+    return `<tr><td class="member-name">${esc(m.name)}</td>${vals.map(v=>`<td class="points">${v.toLocaleString("fr-FR")}</td>`).join("")}<td class="points"><b>${vals.reduce((a,b)=>a+b,0).toLocaleString("fr-FR")}</b></td></tr>`;
+  }).join("");
+}
+function previousWeek(week){const [y,w]=week.split("-W").map(Number);const d=new Date(Date.UTC(y,0,4+(w-1)*7-7));const day=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-day+3);const first=new Date(Date.UTC(d.getUTCFullYear(),0,4));const n=1+Math.round(((d-first)/86400000-3+((first.getUTCDay()+6)%7))/7);return `${d.getUTCFullYear()}-W${String(n).padStart(2,"0")}`;}
+function renderReport(current, previous){
+  const active=Object.entries(members).filter(([,m])=>m&&m.active!==false);
+  const activity=current.points||{}, oldActivity=previous.points||{}, wars=current.wars||{};
+  const activityRows=active.map(([id,m])=>({name:m.name,points:Number(activity[id]?.total||0)})).sort((a,b)=>b.points-a.points||a.name.localeCompare(b.name));
+  const warRows=active.map(([id,m])=>({name:m.name,points:["wednesday","friday","saturday"].reduce((n,d)=>n+Number(wars[d]?.[id]?.total||0),0)})).sort((a,b)=>b.points-a.points||a.name.localeCompare(b.name));
+  const total=activityRows.reduce((n,r)=>n+r.points,0), oldTotal=active.reduce((n,[id])=>n+Number(oldActivity[id]?.total||0),0);
+  const delta=total-oldTotal, pct=oldTotal>0?(delta/oldTotal)*100:(total>0?100:0);
+  const fmt=n=>Number(n||0).toLocaleString("fr-FR");
+  const table=(rows)=>rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.name)}</td><td class="points">${fmt(r.points)}</td></tr>`).join("");
+  $("weeklyReport").innerHTML=`<div class="grid"><div class="stat"><span class="muted small">Total activités — ${esc(selectedWeek())}</span><strong>${fmt(total)}</strong></div><div class="stat"><span class="muted small">Semaine précédente — ${esc(previousWeek(selectedWeek()))}</span><strong>${fmt(oldTotal)}</strong></div><div class="stat"><span class="muted small">Évolution</span><strong>${delta>=0?"+":""}${fmt(delta)} pts</strong><span class="pill">${delta>=0?"+":""}${pct.toFixed(1).replace(".",",")}%</span></div></div>
+  <p class="note">${delta>0?`La guilde a progressé de ${fmt(delta)} points (${pct.toFixed(1)} %) par rapport à la semaine précédente.`:delta<0?`La guilde a diminué de ${fmt(Math.abs(delta))} points (${Math.abs(pct).toFixed(1)} %) par rapport à la semaine précédente.`:"Le total des activités est stable par rapport à la semaine précédente."} Les points de guerre sont présentés séparément.</p>
+  <h3>Classement professionnel — activités (objectif : 5 000 pts)</h3><div class="table-wrap"><table><thead><tr><th>#</th><th>Membre</th><th>Points</th></tr></thead><tbody>${table(activityRows)}</tbody></table></div>
+  <h3>Classement des guerres de guilde — cumul mercredi, vendredi, samedi</h3><div class="table-wrap"><table><thead><tr><th>#</th><th>Membre</th><th>Points de guerre</th></tr></thead><tbody>${table(warRows)}</tbody></table></div>
+  <p class="muted small">Fiche générée le ${new Date().toLocaleString("fr-FR")} · VAGENCE 2.0</p><button id="printReport">Imprimer / Enregistrer en PDF</button>`;
+  $("weeklyReport").classList.remove("hidden");$("printReport").onclick=()=>window.print();
 }
 
-function renderAll(){
-renderActivityRanking();
-renderWarRankings();
+function watchData(){
+  if(stopMembers)stopMembers(); if(stopPoints)stopPoints();
+  stopMembers=onValue(ref(db,"members"),s=>{members=s.val()||{};renderMembers();});
+  stopPoints=onValue(ref(db,`weeks/${selectedWeek()}`),s=>{window.__weekData=s.val()||{};renderRanking(window.__weekData.points||{});renderWarTable();});
 }
-
-function watchWeek(){
-stops.forEach(fn=>fn());
-stops=[];
-const w=$('weekInput').value;
-stops.push(onValue(ref(db,`${weekPath(w)}/memberScores`),s=>{
-records=s.val()||{};
-renderAll();
-loadMember();
-}));
-}
-
-async function finalizePreviousWeek(){
-const current=isoWeek();
-const previous=previousIsoWeek(current);
-const oldRef=ref(db,`weeks/${previous}`);
-const snap=await get(oldRef);
-if(!snap.exists())return;
-
-const data=snap.val()||{};
-if(data.finalized===true)return;
-
-const scores=data.memberScores||{};
-const legacy=data.points||{};
-
-const memberList=Object.entries(members).filter(([,m])=>m&&m.active!==false);
-
-const rows=memberList.map(([id,m])=>{
-const r=scores[id]||{};
-return {
-id,
-name:m.name,
-activities:Number(r.activityPoints??legacy[id]?.total??0),
-wednesday:Number(r.wars?.wednesday||0),
-friday:Number(r.wars?.friday||0),
-saturday:Number(r.wars?.saturday||0)
+$("weekInput").value=weekNow(); $("weekInput").addEventListener("change",watchData);
+const ADMIN_EMAILS = {
+  "HACKEN": "hacken@vagence-7867c.firebaseapp.com",
+  "DARCK KAY": "darckkay@vagence-7867c.firebaseapp.com",
+  "PALADIN": "paladin@vagence-7867c.firebaseapp.com"
 };
-});
-
-const snapshot={
-week:previous,
-finalized:true,
-finalizedAt:Date.now(),
-finalizedBy:currentUser.uid,
-results:rows,
-totals:{
-activities:rows.reduce((s,r)=>s+r.activities,0),
-wednesday:rows.reduce((s,r)=>s+r.wednesday,0),
-friday:rows.reduce((s,r)=>s+r.friday,0),
-saturday:rows.reduce((s,r)=>s+r.saturday,0)
-}
+$("loginBtn").onclick=async()=>{
+  try{
+    const username=$("adminUsername").value;
+    setStatus("loginStatus","Connexion sécurisée…");
+    await signInWithEmailAndPassword(auth,ADMIN_EMAILS[username],$("password").value);
+  }catch(e){setStatus("loginStatus","Connexion impossible. Vérifie l'identifiant, le mot de passe et la création du compte dans Firebase Authentication.","bad");}
 };
-
-await runTransaction(ref(db,`weeks/${previous}/finalized`),existing=>existing||snapshot);
-msg('weekState',`Semaine ${previous} archivée. Les résultats sont conservés.`,'good');
-}
-
-async function loadArchives(){
-const snap=await get(ref(db,'weeks'));
-const weeks=snap.val()||{};
-const entries=Object.entries(weeks)
-.filter(([w,d])=>d&&d.finalized===true)
-.sort((a,b)=>b[0].localeCompare(a[0]));
-
-$('archivesBody').innerHTML=entries.length?entries.map(([w,d])=>`
-<tr>
-<td>${w}</td>
-<td>${new Date(d.finalizedAt||0).toLocaleString('fr-FR')}</td>
-<td>${Number(d.totals?.activities||0).toLocaleString('fr-FR')}</td>
-<td>${(Number(d.totals?.wednesday||0)+Number(d.totals?.friday||0)+Number(d.totals?.saturday||0)).toLocaleString('fr-FR')}</td>
-</tr>`).join(''):'<tr><td colspan="4" class="muted">Aucune semaine clôturée pour le moment.</td></tr>';
-}
-
-$('loginBtn').onclick=async()=>{
-try{
-const name=$('adminUsername').value;
-msg('loginStatus','Connexion sécurisée…');
-await signInWithEmailAndPassword(auth,ADMIN_EMAILS[name],$('password').value);
-}catch(e){
-msg('loginStatus',`Connexion impossible : ${e.message}`,'bad');
-}
+$("logoutBtn").onclick=()=>signOut(auth);
+$("addMember").onclick=async()=>{
+  const name=$("newMember").value.trim(); if(!name)return setStatus("memberStatus","Saisis un nom.","bad");
+  const id=slug(name)+"_"+Date.now().toString(36);
+  await set(ref(db,`members/${id}`),{name,active:true,createdAt:Date.now()});
+  $("newMember").value="";setStatus("memberStatus","Membre ajouté.","good");
 };
-
-$('logoutBtn').onclick=()=>signOut(auth);
-$('saveMember').onclick=()=>saveCurrent(false);
-$('saveNext').onclick=()=>saveCurrent(true);
-$('previousMember').onclick=()=>{
-if(memberIndex>0){memberIndex--;loadMember();}
+$("savePoints").onclick=async()=>{
+  const memberId=$("pointMember").value, amount=Number($("pointValue").value);
+  if(!memberId || !Number.isInteger(amount) || amount<=0)return setStatus("pointStatus","Choisis un membre et saisis un nombre entier de points supérieur à zéro.","bad");
+  const week=selectedWeek(), entryRef=push(ref(db,`weeks/${week}/entries`));
+  const entry={memberId,amount,note:$("pointNote").value.trim(),createdAt:Date.now(),createdBy:auth.currentUser.uid};
+  try{
+    await set(entryRef,entry);
+    const totalRef=ref(db,`weeks/${week}/points/${memberId}/total`);
+    await runTransaction(totalRef,current=>(Number(current)||0)+amount);
+    $("pointValue").value="";$("pointNote").value="";
+    setStatus("pointStatus","Points enregistrés et synchronisés.","good");
+  }catch(e){setStatus("pointStatus",`Erreur : ${e.message}`,"bad");}
 };
-
-$('weekInput').value=isoWeek();
-$('weekInput').addEventListener('change',async()=>{
-memberIndex=0;
-const s=await get(ref(db,`${weekPath()}/memberScores`));
-records=s.val()||{};
-watchWeek();
-loadMember();
-});
-
-$('addMember').onclick=async()=>{
-const name=$('newMember').value.trim();
-if(!name)return msg('memberStatus','Entre un pseudo.','bad');
-const key='m_'+Date.now().toString(36);
-try{
-await set(ref(db,`members/${key}`),{name,active:true,createdAt:Date.now()});
-$('newMember').value='';
-msg('memberStatus','Membre ajouté.','good');
-}catch(e){
-msg('memberStatus',e.message,'bad');
-}
+$("saveWar").onclick=async()=>{
+  const memberId=$("warMember").value, day=$("warDay").value, amount=Number($("warValue").value);
+  if(!memberId||!Number.isInteger(amount)||amount<0)return setStatus("warStatus","Choisis un membre et saisis un nombre entier de points positif ou nul.","bad");
+  try{
+    const week=selectedWeek(), entryRef=push(ref(db,`weeks/${week}/warEntries`));
+    await set(entryRef,{memberId,day,amount,note:$("warNote").value.trim(),createdAt:Date.now(),createdBy:auth.currentUser.uid});
+    await runTransaction(ref(db,`weeks/${week}/wars/${day}/${memberId}/total`),v=>(Number(v)||0)+amount);
+    $("warValue").value="";$("warNote").value="";setStatus("warStatus","Points de guerre enregistrés et synchronisés.","good");
+  }catch(e){setStatus("warStatus",`Erreur : ${e.message}`,"bad");}
+};
+$("createReport").onclick=async()=>{
+  try{
+    const week=selectedWeek(), prev=previousWeek(week);
+    const [a,b]=await Promise.all([get(ref(db,`weeks/${week}`)),get(ref(db,`weeks/${prev}`))]);
+    renderReport(a.val()||{},b.val()||{});setStatus("reportStatus",`Fiche créée pour ${week}, comparée à ${prev}.`,"good");
+  }catch(e){setStatus("reportStatus",`Impossible de créer la fiche : ${e.message}`,"bad");}
 };
 
 onAuthStateChanged(auth,async user=>{
-currentUser=user;
-if(!user){
-$('loginPanel').classList.remove('hidden');
-$('appPanel').classList.add('hidden');
-stops.forEach(fn=>fn());
-stops=[];
-return;
-}
-
-try{
-const email=(user.email||'').toLowerCase();
-if(!Object.values(ADMIN_EMAILS).map(x=>x.toLowerCase()).includes(email)){
-await signOut(auth);
-msg('loginStatus','Ce compte ne fait pas partie des trois administrateurs autorisés.','bad');
-return;
-}
-
-$('loginPanel').classList.add('hidden');
-$('appPanel').classList.remove('hidden');
-$('adminLabel').textContent=`Connecté : ${user.email}`;
-
-await seedMembers();
-const ms=await get(ref(db,'members'));
-members=ms.val()||{};
-renderMembers();
-await finalizePreviousWeek();
-$('weekInput').value=isoWeek();
-watchWeek();
-await loadArchives();
-
-}catch(e){
-msg('loginStatus',`Erreur Firebase : ${e.message}`,'bad');
-await signOut(auth);
-}
+  if(!user){$("loginPanel").classList.remove("hidden");$("appPanel").classList.add("hidden");return;}
+  try{
+    if(!Object.values(ADMIN_EMAILS).includes((user.email||"").toLowerCase())){
+      await signOut(auth);
+      setStatus("loginStatus","Ce compte n'est pas autorisé. Utilise l'un des trois comptes administrateurs VAGENCE 2.0.","bad");
+      return;
+    }
+    $("loginPanel").classList.add("hidden");$("appPanel").classList.remove("hidden");
+    $("adminLabel").textContent=`Connecté : ${user.email||user.uid}`;
+    await seedMembers();watchData();
+  }catch(e){setStatus("loginStatus",`Accès refusé : ${e.message}`,"bad");await signOut(auth);}
 });
 </script>
 </body>
