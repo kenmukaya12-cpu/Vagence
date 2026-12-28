@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="fr">
 <head>
@@ -23,7 +24,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 8px
 </style>
 </head>
 <body>
-<header><div class="wrap"><h1>VAGENCE 2.0</h1><p>Gestion des membres · Points hebdomadaires · Classement collaboratif</p></div></header>
+<header><div class="wrap"><h1>VAGENCE 2.0</h1><p>Gestion des membres · Activités hebdomadaires · Guerres séparées</p></div></header>
 <main>
 <section id="loginPanel" class="panel login">
 <h2>Accès administrateur</h2>
@@ -38,26 +39,56 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 8px
 <div class="row between"><div><h2 style="margin-bottom:4px">Tableau de bord</h2><span class="muted small" id="adminLabel"></span></div><button id="logoutBtn">Déconnexion</button></div>
 <div class="grid" style="margin-top:15px">
 <div class="stat"><span class="muted small">Membres actifs</span><strong id="memberCount">0</strong></div>
-<div class="stat"><span class="muted small">Points enregistrés cette semaine</span><strong id="totalPoints">0</strong></div>
+<div class="stat"><span class="muted small">Points des activités cette semaine</span><strong id="totalPoints">0</strong></div>
 <div class="stat"><span class="muted small">Objectif collectif</span><strong id="collectiveGoal">100 000</strong></div>
 </div>
 <div class="row between" style="margin-top:16px"><label class="small muted" for="weekInput">Semaine suivie</label><input id="weekInput" type="week"></div>
 </div>
 
 <div class="panel">
-<h2>Enregistrer les points</h2>
+<h2>Enregistrer les points des activités</h2>
 <div class="row">
 <select id="pointMember" style="flex:1;min-width:190px"></select>
 <input id="pointValue" type="number" min="0" step="1" placeholder="Points">
 <input id="pointNote" type="text" placeholder="Note (facultatif)" style="flex:1">
 <button id="savePoints" class="primary">Enregistrer</button>
 </div>
-<p class="note small">Les saisies sont synchronisées en temps réel entre les administrateurs. Les points ajoutés sont cumulés pour le membre et la semaine sélectionnée.</p>
+<p class="note small">Les points des activités sont synchronisés en temps réel. Ils comptent dans l’objectif hebdomadaire de 5 000 points par membre. Les guerres sont suivies séparément.</p>
 <div id="pointStatus" class="status">Prêt.</div>
 </div>
 
 <div class="panel">
-<div class="row between"><h2>Classement hebdomadaire</h2><span class="pill">Objectif : 5 000 pts / membre</span></div>
+<h2>Enregistrer les points des guerres</h2>
+<p class="note small">Les points de guerre sont enregistrés séparément et ne comptent pas dans l’objectif hebdomadaire de 5 000 points des activités.</p>
+<div class="row">
+<select id="warDay" aria-label="Jour de guerre" style="flex:1;min-width:150px">
+<option value="wednesday">Mercredi</option>
+<option value="friday">Vendredi</option>
+<option value="saturday">Samedi</option>
+</select>
+<select id="warMember" aria-label="Membre" style="flex:1;min-width:190px"></select>
+<input id="warPointValue" type="number" min="0" step="1" placeholder="Points">
+<input id="warPointNote" type="text" placeholder="Note (facultatif)" style="flex:1">
+<button id="saveWarPoints" class="primary">Enregistrer</button>
+</div>
+<div id="warStatus" class="status">Prêt.</div>
+</div>
+
+<div class="panel">
+<h2>Classements des guerres de guilde</h2>
+<p class="note small">Chaque journée possède son propre total et son classement. Les résultats restent indépendants des activités hebdomadaires.</p>
+<div class="grid">
+<div class="stat"><span class="muted small">Total du mercredi</span><strong id="warTotalWednesday">0</strong></div>
+<div class="stat"><span class="muted small">Total du vendredi</span><strong id="warTotalFriday">0</strong></div>
+<div class="stat"><span class="muted small">Total du samedi</span><strong id="warTotalSaturday">0</strong></div>
+</div>
+<div style="margin-top:18px"><h3>Mercredi</h3><div class="table-wrap"><table><thead><tr><th>#</th><th>Membre</th><th>Points</th></tr></thead><tbody id="warRankingWednesday"></tbody></table></div></div>
+<div style="margin-top:18px"><h3>Vendredi</h3><div class="table-wrap"><table><thead><tr><th>#</th><th>Membre</th><th>Points</th></tr></thead><tbody id="warRankingFriday"></tbody></table></div></div>
+<div style="margin-top:18px"><h3>Samedi</h3><div class="table-wrap"><table><thead><tr><th>#</th><th>Membre</th><th>Points</th></tr></thead><tbody id="warRankingSaturday"></tbody></table></div></div>
+</div>
+
+<div class="panel">
+<div class="row between"><h2>Classement des activités hebdomadaires</h2><span class="pill">Objectif : 5 000 pts / membre</span></div>
 <div class="table-wrap"><table><thead><tr><th>#</th><th>Membre</th><th>Points</th><th>Progression</th><th>Statut</th></tr></thead><tbody id="rankingBody"></tbody></table></div>
 </div>
 
@@ -71,7 +102,8 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 8px
 <div class="panel">
 <h2>Règles de la guilde</h2>
 <ul class="note">
-<li>Objectif hebdomadaire : minimum <b>5 000 points par membre</b>.</li>
+<li>Activités hebdomadaires : minimum <b>5 000 points par membre</b>. Les points des guerres ne sont pas comptés dans cet objectif.</li>
+<li>Les points des guerres du mercredi, vendredi et samedi sont enregistrés et classés séparément.</li>
 <li>Guerres de guilde obligatoires : mercredi, vendredi et samedi, de <b>19 h à 22 h 30</b>.</li>
 <li>Pendant la guerre de guilde, aucun autre mode n’est autorisé.</li>
 <li>Exception : si un membre est seul ou attend ses coéquipiers, il peut jouer en <b>Loup solitaire 1v1</b>.</li>
@@ -88,13 +120,12 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/fireba
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getDatabase, ref, get, set, update, remove, push, onValue, runTransaction } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
-/* Remplace ces valeurs par la configuration de ton application Web Firebase. */
 const firebaseConfig = {
   apiKey: "AIzaSyDaaPBwLr6QkcBrz69DlYPriMXK6nczWX0",
-  authDomain: "vagence-7867c.firebaseapp.com",
-  databaseURL: "https://vagence-7867c-default-rtdb.europe-west1.firebasedatabase.app",
-  projectId: "vagence-7867c",
-  storageBucket: "vagence-7867c.firebasestorage.app",
+  authDomain: "vagence-7867.firebaseapp.com",
+  databaseURL: "https://vagence-7867-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "vagence-7867",
+  storageBucket: "vagence-7867.firebasestorage.app",
   messagingSenderId: "927183476880",
   appId: "1:927183476880:web:d8dcccddfbba9a0256e015"
 };
@@ -111,8 +142,10 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getDatabase(app);
 let members = {};
-let currentWeek = "";
-let stopMembers = null, stopPoints = null;
+let stopMembers = null, stopPoints = null, stopWars = [];
+let warPointCache = {};
+const WAR_DAYS = ["wednesday","friday","saturday"];
+const WAR_LABELS = {wednesday:"Mercredi",friday:"Vendredi",saturday:"Samedi"};
 
 function weekNow(){
   const d = new Date(); const day=(d.getUTCDay()+6)%7; d.setUTCDate(d.getUTCDate()-day+3);
@@ -136,7 +169,9 @@ async function seedMembers(){
 function renderMembers(){
   const active=Object.entries(members).filter(([,m])=>m && m.active!==false).sort((a,b)=>a[1].name.localeCompare(b[1].name,"fr"));
   $("memberCount").textContent=active.length;
-  $("pointMember").innerHTML=active.map(([id,m])=>`<option value="${esc(id)}">${esc(m.name)}</option>`).join("");
+  const memberOptions=active.map(([id,m])=>`<option value="${esc(id)}">${esc(m.name)}</option>`).join("");
+  $("pointMember").innerHTML=memberOptions;
+  $("warMember").innerHTML=memberOptions;
   $("membersBody").innerHTML=Object.entries(members).filter(([,m])=>m).sort((a,b)=>a[1].name.localeCompare(b[1].name,"fr")).map(([id,m])=>`<tr><td class="member-name">${esc(m.name)} ${m.active===false?'<span class="pill">Inactif</span>':''}</td><td><div class="actions"><button data-edit="${esc(id)}">Modifier</button><button class="danger" data-delete="${esc(id)}">Supprimer</button></div></td></tr>`).join("");
   $("membersBody").querySelectorAll("[data-edit]").forEach(b=>b.onclick=async()=>{
     const id=b.dataset.edit; const old=members[id]?.name||""; const name=prompt("Nouveau nom du membre :",old);
@@ -152,17 +187,30 @@ function renderRanking(pointData={}){
   $("collectiveGoal").textContent=(rows.length*5000).toLocaleString("fr-FR");
   $("rankingBody").innerHTML=rows.map((r,i)=>{const pct=Math.min(100,Math.round(r.points/5000*100));return `<tr><td>${i+1}</td><td class="member-name">${esc(r.name)}</td><td class="points">${r.points.toLocaleString("fr-FR")}</td><td>${pct}%</td><td>${r.points>=5000?'<span class="pill">Objectif atteint</span>':'<span class="muted">En cours</span>'}</td></tr>`}).join("");
 }
-function watchData(){
-  if(stopMembers)stopMembers(); if(stopPoints)stopPoints();
-  stopMembers=onValue(ref(db,"members"),s=>{members=s.val()||{};renderMembers();});
-  stopPoints=onValue(ref(db,pointsPath()),s=>renderRanking(s.val()||{}));
+function renderWarRanking(day, pointData={}){
+  const rows=Object.entries(members).filter(([,m])=>m && m.active!==false).map(([id,m])=>({id,name:m.name,points:Number(pointData[id]?.total||0)})).sort((a,b)=>b.points-a.points||a.name.localeCompare(b.name,"fr"));
+  const total=rows.reduce((sum,row)=>sum+row.points,0);
+  const suffix=day.charAt(0).toUpperCase()+day.slice(1);
+  $("warTotal"+suffix).textContent=total.toLocaleString("fr-FR");
+  $("warRanking"+suffix).innerHTML=rows.map((row,index)=>`<tr><td>${index+1}</td><td class="member-name">${esc(row.name)}</td><td class="points">${row.points.toLocaleString("fr-FR")}</td></tr>`).join("");
 }
-$("weekInput").value=weekNow(); $("weekInput").addEventListener("change",watchData);
+function watchData(){
+  if(stopMembers)stopMembers();
+  if(stopPoints)stopPoints();
+  stopWars.forEach(stop=>stop());
+  stopWars=[];warPointCache={};
+  stopMembers=onValue(ref(db,"members"),s=>{members=s.val()||{};renderMembers();WAR_DAYS.forEach(day=>renderWarRanking(day,warPointCache[day]||{}));});
+  stopPoints=onValue(ref(db,pointsPath()),s=>renderRanking(s.val()||{}));
+  WAR_DAYS.forEach(day=>{const stop=onValue(ref(db,`weeks/${selectedWeek()}/wars/${day}/points`),s=>{warPointCache[day]=s.val()||{};renderWarRanking(day,warPointCache[day]);});stopWars.push(stop);});
+}
+$("weekInput").value=weekNow();$("weekInput").addEventListener("change",watchData);
+
 const ADMIN_EMAILS = {
   "HACKEN": "hacken@vagence-7867c.firebaseapp.com",
   "DARCK KAY": "darckkay@vagence-7867c.firebaseapp.com",
   "PALADIN": "paladin@vagence-7867c.firebaseapp.com"
 };
+
 $("loginBtn").onclick=async()=>{
   try{
     const username=$("adminUsername").value;
@@ -171,16 +219,18 @@ $("loginBtn").onclick=async()=>{
   }catch(e){setStatus("loginStatus","Connexion impossible. Vérifie l'identifiant, le mot de passe et la création du compte dans Firebase Authentication.","bad");}
 };
 $("logoutBtn").onclick=()=>signOut(auth);
+
 $("addMember").onclick=async()=>{
-  const name=$("newMember").value.trim(); if(!name)return setStatus("memberStatus","Saisis un nom.","bad");
+  const name=$("newMember").value.trim();if(!name)return setStatus("memberStatus","Saisis un nom.","bad");
   const id=slug(name)+"_"+Date.now().toString(36);
   await set(ref(db,`members/${id}`),{name,active:true,createdAt:Date.now()});
   $("newMember").value="";setStatus("memberStatus","Membre ajouté.","good");
 };
+
 $("savePoints").onclick=async()=>{
-  const memberId=$("pointMember").value, amount=Number($("pointValue").value);
-  if(!memberId || !Number.isInteger(amount) || amount<=0)return setStatus("pointStatus","Choisis un membre et saisis un nombre entier de points supérieur à zéro.","bad");
-  const week=selectedWeek(), entryRef=push(ref(db,`weeks/${week}/entries`));
+  const memberId=$("pointMember").value,amount=Number($("pointValue").value);
+  if(!memberId||!Number.isInteger(amount)||amount<=0)return setStatus("pointStatus","Choisis un membre et saisis un nombre entier de points supérieur à zéro.","bad");
+  const week=selectedWeek(),entryRef=push(ref(db,`weeks/${week}/entries`));
   const entry={memberId,amount,note:$("pointNote").value.trim(),createdAt:Date.now(),createdBy:auth.currentUser.uid};
   try{
     await set(entryRef,entry);
@@ -190,6 +240,22 @@ $("savePoints").onclick=async()=>{
     setStatus("pointStatus","Points enregistrés et synchronisés.","good");
   }catch(e){setStatus("pointStatus",`Erreur : ${e.message}`,"bad");}
 };
+
+$("saveWarPoints").onclick=async()=>{
+  const day=$("warDay").value,memberId=$("warMember").value,amount=Number($("warPointValue").value);
+  if(!WAR_DAYS.includes(day)||!memberId||!Number.isInteger(amount)||amount<=0)
+    return setStatus("warStatus","Choisis un jour, un membre et un nombre entier de points supérieur à zéro.","bad");
+  const week=selectedWeek(),entryRef=push(ref(db,`weeks/${week}/wars/${day}/entries`));
+  const entry={memberId,amount,note:$("warPointNote").value.trim(),createdAt:Date.now(),createdBy:auth.currentUser.uid};
+  try{
+    await set(entryRef,entry);
+    const totalRef=ref(db,`weeks/${week}/wars/${day}/points/${memberId}/total`);
+    await runTransaction(totalRef,current=>(Number(current)||0)+amount);
+    $("warPointValue").value="";$("warPointNote").value="";
+    setStatus("warStatus",`Points de la guerre du ${WAR_LABELS[day].toLowerCase()} enregistrés et synchronisés.`,"good");
+  }catch(e){setStatus("warStatus",`Erreur : ${e.message}`,"bad");}
+};
+
 onAuthStateChanged(auth,async user=>{
   if(!user){$("loginPanel").classList.remove("hidden");$("appPanel").classList.add("hidden");return;}
   try{
