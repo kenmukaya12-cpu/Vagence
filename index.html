@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111827">
+<title>VAGENCE 2.0 — Gestion de guilde</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#151d30;--panel2:#1d2940;--line:#2b3852;--txt:#eef3ff;--muted:#9baac4;--accent:#b7c8ff;--good:#74d6a0;--bad:#ff9c9c}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(140deg,#0b1020,#121a2b 55%,#0b1020);color:var(--txt);font:15px system-ui,Arial,sans-serif}
+header{padding:22px 18px;border-bottom:1px solid var(--line);background:#0b1020cc;position:sticky;top:0;z-index:2;backdrop-filter:blur(12px)}
+.wrap{max-width:1100px;margin:auto;padding:0 16px}h1{margin:0;font-size:22px;letter-spacing:.08em}header p{margin:5px 0 0;color:var(--muted);font-size:13px}
+main{max-width:1100px;margin:24px auto;padding:0 16px 50px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 12px 35px #0002}
+h2{font-size:17px;margin:0 0 14px}.muted{color:var(--muted)}.small{font-size:12px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
+input,select,button{font:inherit;border-radius:10px;border:1px solid var(--line);padding:11px 12px;background:#0e1728;color:var(--txt)}input,select{min-width:0}input[type=number]{width:115px}button{cursor:pointer;background:var(--panel2)}button.primary{background:#dbe5ff;color:#101827;border-color:#dbe5ff;font-weight:700}button.danger{border-color:#743f4a;color:#ffc1c1}button:disabled{opacity:.5;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.stat{padding:14px;background:#0e1728;border:1px solid var(--line);border-radius:12px}.stat strong{display:block;font-size:24px;margin-top:4px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em}td:last-child{text-align:right}.table-wrap{overflow:auto}
+.status{padding:9px 11px;border-radius:10px;background:#0e1728;color:var(--muted);margin:10px 0}.status.good{color:var(--good)}.status.bad{color:var(--bad)}
+.hidden{display:none!important}.pill{display:inline-block;padding:4px 8px;border-radius:99px;background:#26344e;color:#dbe5ff;font-size:12px}.actions{display:flex;gap:7px;justify-content:flex-end;flex-wrap:wrap}
+.login{max-width:430px;margin:40px auto}.note{line-height:1.55;color:var(--muted)}.member-name{font-weight:650}.points{font-variant-numeric:tabular-nums}
+@media(max-width:700px){.grid{grid-template-columns:1fr 1fr}header{position:static}h1{font-size:19px}.panel{padding:14px}th,td{padding:9px 6px}}
+@media(max-width:420px){.grid{grid-template-columns:1fr}.row>*{flex:1}.row button{flex:0 0 auto}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>VAGENCE 2.0</h1><p>Gestion des membres · Points hebdomadaires · Classement collaboratif</p></div></header>
+<main>
+<section id="loginPanel" class="panel login">
+<h2>Accès administrateur</h2>
+<p class="note">Accès réservé aux administrateurs autorisés de VAGENCE 2.0.</p>
+<div class="row"><select id="adminUsername" style="flex:1;width:100%"><option value="HACKEN">HACKEN — ADM 01</option><option value="DARCK KAY">DARCK KAY — ADM 02</option><option value="PALADIN">PALADIN — ADM 03</option></select></div>
+<div class="row" style="margin-top:9px"><input id="password" type="password" placeholder="Mot de passe" autocomplete="current-password" style="flex:1;width:100%"><button id="loginBtn" class="primary">Connexion</button></div>
+<div id="loginStatus" class="status">En attente de connexion.</div>
+</section>
+
+<section id="appPanel" class="hidden">
+<div class="panel">
+<div class="row between"><div><h2 style="margin-bottom:4px">Tableau de bord</h2><span class="muted small" id="adminLabel"></span></div><button id="logoutBtn">Déconnexion</button></div>
+<div class="grid" style="margin-top:15px">
+<div class="stat"><span class="muted small">Membres actifs</span><strong id="memberCount">0</strong></div>
+<div class="stat"><span class="muted small">Points enregistrés cette semaine</span><strong id="totalPoints">0</strong></div>
+<div class="stat"><span class="muted small">Objectif collectif</span><strong id="collectiveGoal">100 000</strong></div>
+</div>
+<div class="row between" style="margin-top:16px"><label class="small muted" for="weekInput">Semaine suivie</label><input id="weekInput" type="week"></div>
+</div>
+
+<div class="panel">
+<h2>Enregistrer les points</h2>
+<div class="row">
+<select id="pointMember" style="flex:1;min-width:190px"></select>
+<input id="pointValue" type="number" min="0" step="1" placeholder="Points">
+<input id="pointNote" type="text" placeholder="Note (facultatif)" style="flex:1">
+<button id="savePoints" class="primary">Enregistrer</button>
+</div>
+<p class="note small">Les saisies sont synchronisées en temps réel entre les administrateurs. Les points ajoutés sont cumulés pour le membre et la semaine sélectionnée.</p>
+<div id="pointStatus" class="status">Prêt.</div>
+</div>
+
+<div class="panel">
+<div class="row between"><h2>Classement hebdomadaire</h2><span class="pill">Objectif : 5 000 pts / membre</span></div>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>Membre</th><th>Points</th><th>Progression</th><th>Statut</th></tr></thead><tbody id="rankingBody"></tbody></table></div>
+</div>
+
+<div class="panel">
+<div class="row between"><h2>Gestion des membres</h2><span class="muted small">Ajouter · Modifier · Supprimer</span></div>
+<div class="row"><input id="newMember" placeholder="Nom du membre" style="flex:1"><button id="addMember" class="primary">Ajouter</button></div>
+<div id="memberStatus" class="status">Les membres officiels sont préchargés au premier lancement.</div>
+<div class="table-wrap"><table><thead><tr><th>Membre</th><th>Actions</th></tr></thead><tbody id="membersBody"></tbody></table></div>
+</div>
+
+<div class="panel">
+<h2>Règles de la guilde</h2>
+<ul class="note">
+<li>Objectif hebdomadaire : minimum <b>5 000 points par membre</b>.</li>
+<li>Guerres de guilde obligatoires : mercredi, vendredi et samedi, de <b>19 h à 22 h 30</b>.</li>
+<li>Pendant la guerre de guilde, aucun autre mode n’est autorisé.</li>
+<li>Exception : si un membre est seul ou attend ses coéquipiers, il peut jouer en <b>Loup solitaire 1v1</b>.</li>
+<li>Respect obligatoire entre les membres : insultes et manque de respect interdits.</li>
+<li>Les nouveaux doivent réussir un 1v1 avant intégration. Ils disposent de 48 h pour mettre le tag <b>ᴠɢ㊝</b> (ou jouer en duo s’ils n’ont pas de carte de changement de pseudo).</li>
+<li>Le lundi est réservé au repos : <b>Monday et chill</b>.</li>
+</ul>
+</div>
+</section>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getDatabase, ref, get, set, update, remove, push, onValue, runTransaction } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+/* Remplace ces valeurs par la configuration de ton application Web Firebase. */
+const firebaseConfig = {
+  apiKey: "AIzaSyDaaPBwLr6QkcBrz69DlYPriMXK6nczWX0",
+  authDomain: "vagence-7867c.firebaseapp.com",
+  databaseURL: "https://vagence-7867c-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "vagence-7867c",
+  storageBucket: "vagence-7867c.firebasestorage.app",
+  messagingSenderId: "927183476880",
+  appId: "1:927183476880:web:d8dcccddfbba9a0256e015"
+};
+
+const OFFICIAL = [
+"ᴠɢ㊝ NOVA","ᴠɢ㊝ HACKEN","ᴠɢ㊝ OSCAR","ᴠɢ㊝ DARCK KAY","ᴠɢ㊝ MESSI",
+"ᴠɢ㊝ ORSTED","ᴠɢ㊝ SKAILLEUR","ᴠɢ㊝ ARTAROTH","ᴠɢ㊝ NO FAVE","ᴠɢ㊝ PALADIN",
+"ᴠɢ㊝ VOLDASH","ᴠɢ㊝ PEDRO","ᴠɢ㊝ VENOM","ᴠɢ㊝ BEN ZK","ᴠɢ㊝ SCARLABOA",
+"ᴠɢ㊝ KANDEBOY","ᴠɢ㊝ KING JL","ᴠɢ㊝ SHADOW ALEX","ᴠɢ㊝ NOX PRO","ᴠɢ㊝ DRACK"
+];
+
+const $ = id => document.getElementById(id);
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
+let members = {};
+let currentWeek = "";
+let stopMembers = null, stopPoints = null;
+
+function weekNow(){
+  const d = new Date(); const day=(d.getUTCDay()+6)%7; d.setUTCDate(d.getUTCDate()-day+3);
+  const first=new Date(Date.UTC(d.getUTCFullYear(),0,4)); const week=1+Math.round(((d-first)/86400000-3+((first.getUTCDay()+6)%7))/7);
+  return `${d.getUTCFullYear()}-W${String(week).padStart(2,"0")}`;
+}
+function slug(s){return s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"") || "membre";}
+function setStatus(id,msg,kind=""){const el=$(id);el.textContent=msg;el.className="status "+kind;}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function selectedWeek(){return $("weekInput").value || weekNow();}
+function pointsPath(){return `weeks/${selectedWeek()}/points`;}
+
+async function seedMembers(){
+  const snap=await get(ref(db,"members"));
+  if(!snap.exists()){
+    const initial={};
+    OFFICIAL.forEach((name,i)=>{initial[`m${String(i+1).padStart(2,"0")}`]={name,active:true,createdAt:Date.now()};});
+    await set(ref(db,"members"),initial);
+  }
+}
+function renderMembers(){
+  const active=Object.entries(members).filter(([,m])=>m && m.active!==false).sort((a,b)=>a[1].name.localeCompare(b[1].name,"fr"));
+  $("memberCount").textContent=active.length;
+  $("pointMember").innerHTML=active.map(([id,m])=>`<option value="${esc(id)}">${esc(m.name)}</option>`).join("");
+  $("membersBody").innerHTML=Object.entries(members).filter(([,m])=>m).sort((a,b)=>a[1].name.localeCompare(b[1].name,"fr")).map(([id,m])=>`<tr><td class="member-name">${esc(m.name)} ${m.active===false?'<span class="pill">Inactif</span>':''}</td><td><div class="actions"><button data-edit="${esc(id)}">Modifier</button><button class="danger" data-delete="${esc(id)}">Supprimer</button></div></td></tr>`).join("");
+  $("membersBody").querySelectorAll("[data-edit]").forEach(b=>b.onclick=async()=>{
+    const id=b.dataset.edit; const old=members[id]?.name||""; const name=prompt("Nouveau nom du membre :",old);
+    if(name && name.trim()) await update(ref(db,`members/${id}`),{name:name.trim()});
+  });
+  $("membersBody").querySelectorAll("[data-delete]").forEach(b=>b.onclick=async()=>{
+    const id=b.dataset.delete; if(confirm(`Supprimer ${members[id]?.name||"ce membre"} ? Les points historiques sont conservés.`)) await update(ref(db,`members/${id}`),{active:false});
+  });
+}
+function renderRanking(pointData={}){
+  const rows=Object.entries(members).filter(([,m])=>m && m.active!==false).map(([id,m])=>({id,name:m.name,points:Number(pointData[id]?.total||0)})).sort((a,b)=>b.points-a.points||a.name.localeCompare(b.name));
+  $("totalPoints").textContent=rows.reduce((s,r)=>s+r.points,0).toLocaleString("fr-FR");
+  $("collectiveGoal").textContent=(rows.length*5000).toLocaleString("fr-FR");
+  $("rankingBody").innerHTML=rows.map((r,i)=>{const pct=Math.min(100,Math.round(r.points/5000*100));return `<tr><td>${i+1}</td><td class="member-name">${esc(r.name)}</td><td class="points">${r.points.toLocaleString("fr-FR")}</td><td>${pct}%</td><td>${r.points>=5000?'<span class="pill">Objectif atteint</span>':'<span class="muted">En cours</span>'}</td></tr>`}).join("");
+}
+function watchData(){
+  if(stopMembers)stopMembers(); if(stopPoints)stopPoints();
+  stopMembers=onValue(ref(db,"members"),s=>{members=s.val()||{};renderMembers();});
+  stopPoints=onValue(ref(db,pointsPath()),s=>renderRanking(s.val()||{}));
+}
+$("weekInput").value=weekNow(); $("weekInput").addEventListener("change",watchData);
+const ADMIN_EMAILS = {
+  "HACKEN": "hacken@vagence-7867c.firebaseapp.com",
+  "DARCK KAY": "darckkay@vagence-7867c.firebaseapp.com",
+  "PALADIN": "paladin@vagence-7867c.firebaseapp.com"
+};
+$("loginBtn").onclick=async()=>{
+  try{
+    const username=$("adminUsername").value;
+    setStatus("loginStatus","Connexion sécurisée…");
+    await signInWithEmailAndPassword(auth,ADMIN_EMAILS[username],$("password").value);
+  }catch(e){setStatus("loginStatus","Connexion impossible. Vérifie l'identifiant, le mot de passe et la création du compte dans Firebase Authentication.","bad");}
+};
+$("logoutBtn").onclick=()=>signOut(auth);
+$("addMember").onclick=async()=>{
+  const name=$("newMember").value.trim(); if(!name)return setStatus("memberStatus","Saisis un nom.","bad");
+  const id=slug(name)+"_"+Date.now().toString(36);
+  await set(ref(db,`members/${id}`),{name,active:true,createdAt:Date.now()});
+  $("newMember").value="";setStatus("memberStatus","Membre ajouté.","good");
+};
+$("savePoints").onclick=async()=>{
+  const memberId=$("pointMember").value, amount=Number($("pointValue").value);
+  if(!memberId || !Number.isInteger(amount) || amount<=0)return setStatus("pointStatus","Choisis un membre et saisis un nombre entier de points supérieur à zéro.","bad");
+  const week=selectedWeek(), entryRef=push(ref(db,`weeks/${week}/entries`));
+  const entry={memberId,amount,note:$("pointNote").value.trim(),createdAt:Date.now(),createdBy:auth.currentUser.uid};
+  try{
+    await set(entryRef,entry);
+    const totalRef=ref(db,`weeks/${week}/points/${memberId}/total`);
+    await runTransaction(totalRef,current=>(Number(current)||0)+amount);
+    $("pointValue").value="";$("pointNote").value="";
+    setStatus("pointStatus","Points enregistrés et synchronisés.","good");
+  }catch(e){setStatus("pointStatus",`Erreur : ${e.message}`,"bad");}
+};
+onAuthStateChanged(auth,async user=>{
+  if(!user){$("loginPanel").classList.remove("hidden");$("appPanel").classList.add("hidden");return;}
+  try{
+    if(!Object.values(ADMIN_EMAILS).includes((user.email||"").toLowerCase())){
+      await signOut(auth);
+      setStatus("loginStatus","Ce compte n'est pas autorisé. Utilise l'un des trois comptes administrateurs VAGENCE 2.0.","bad");
+      return;
+    }
+    $("loginPanel").classList.add("hidden");$("appPanel").classList.remove("hidden");
+    $("adminLabel").textContent=`Connecté : ${user.email||user.uid}`;
+    await seedMembers();watchData();
+  }catch(e){setStatus("loginStatus",`Accès refusé : ${e.message}`,"bad");await signOut(auth);}
+});
+</script>
+</body>
+</html>
