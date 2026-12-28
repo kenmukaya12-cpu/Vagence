@@ -86,6 +86,14 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 8px
 <div id="weeklyReport" class="hidden"></div>
 </div>
 
+<div class="panel" id="archivePanel">
+<h2>Ce que la guilde a fait, semaine par semaine</h2>
+<p class="note small">Appuie sur « Créer la fiche de la semaine » le samedi : la fiche est conservée ici et le bouton d’effacement ne la supprime pas.</p>
+<div id="ficheStatus" class="status">Aucune nouvelle fiche enregistrée pour le moment.</div>
+<div id="ficheList"></div>
+<div style="margin-top:14px"><button id="clearWeek" class="danger">Effacer les activités de la semaine</button></div>
+</div>
+
 <div class="panel">
 <div class="row between"><h2>Gestion des membres</h2><span class="muted small">Ajouter · Modifier · Supprimer</span></div>
 <div class="row"><input id="newMember" placeholder="Nom du membre" style="flex:1"><button id="addMember" class="primary">Ajouter</button></div>
@@ -305,6 +313,57 @@ onAuthStateChanged(auth,async user=>{
     await seedMembers();watchData();
   }catch(e){setStatus("loginStatus",`Accès refusé : ${e.message}`,"bad");await signOut(auth);}
 });
+
+// --- Ajout : historique des fiches et effacement de la semaine ---
+function weekDates(week){
+  const [y,w]=week.split("-W").map(Number), j=new Date(Date.UTC(y,0,4));
+  const monday=new Date(Date.UTC(y,0,4-((j.getUTCDay()+6)%7)+(w-1)*7));
+  const saturday=new Date(monday.getTime()+5*86400000);
+  const f=d=>d.toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});
+  return `Semaine du ${f(monday)} au ${f(saturday)}`;
+}
+$("createReport").addEventListener("click",async()=>{
+  if(new Date().getDay()!==6)return setStatus("ficheStatus","Aperçu seulement : la fiche est conservée dans l’historique quand tu la crées un samedi.");
+  const week=selectedWeek();
+  try{
+    const data=(await get(ref(db,`weeks/${week}`))).val()||{};
+    if(data.fiche&&data.effaceLe)return setStatus("ficheStatus","La fiche déjà enregistrée est conservée telle quelle, car les activités ont été effacées.");
+    if(!data.points&&!data.wars)return setStatus("ficheStatus","Aucune activité à enregistrer pour cette semaine.","bad");
+    const membres=Object.entries(members).filter(([,m])=>m&&(m.active!==false)).map(([id,m])=>({
+      nom:m.name,
+      activites:Number(data.points?.[id]?.total||0),
+      guerre:["wednesday","friday","saturday"].reduce((n,d)=>n+Number(data.wars?.[d]?.[id]?.total||0),0)
+    }));
+    await set(ref(db,`weeks/${week}/fiche`),{creeLe:Date.now(),membres});
+    setStatus("ficheStatus","Fiche enregistrée dans l’historique.","good");
+  }catch(e){setStatus("ficheStatus",`Fiche non enregistrée : ${e.message}`,"bad");}
+});
+function renderFiches(weeks){
+  const fmt=n=>Number(n||0).toLocaleString("fr-FR");
+  $("ficheList").innerHTML=Object.entries(weeks).filter(([,v])=>v?.fiche).sort((a,b)=>b[0].localeCompare(a[0])).map(([week,{fiche}])=>{
+    const rows=Object.values(fiche.membres||{}).sort((a,b)=>b.activites-a.activites||b.guerre-a.guerre);
+    const total=k=>rows.reduce((n,r)=>n+Number(r[k]||0),0);
+    return `<details style="border-top:1px solid var(--line);padding:11px 0"><summary style="cursor:pointer"><b>${esc(weekDates(week))}</b><br><span class="muted small">Activités : ${fmt(total("activites"))} pts, guerre : ${fmt(total("guerre"))} pts</span></summary>
+    <div class="table-wrap"><table><thead><tr><th>Membre</th><th>Activités</th><th>Guerre</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.nom)}</td><td class="points">${fmt(r.activites)}</td><td class="points">${fmt(r.guerre)}</td></tr>`).join("")}</tbody></table></div>
+    <p class="muted small">Fiche créée le ${new Date(fiche.creeLe).toLocaleDateString("fr-FR")}</p></details>`;
+  }).join("");
+}
+let stopFiches=null;
+onAuthStateChanged(auth,user=>{
+  if(stopFiches){stopFiches();stopFiches=null;}
+  if(user)stopFiches=onValue(ref(db,"weeks"),s=>renderFiches(s.val()||{}),e=>setStatus("ficheStatus",`Historique illisible : ${e.message}`,"bad"));
+});
+$("clearWeek").onclick=async()=>{
+  const week=selectedWeek();
+  try{
+    const data=(await get(ref(db,`weeks/${week}`))).val()||{};
+    const alerte=data.fiche?"La fiche enregistrée sera conservée.":"ATTENTION : aucune fiche n’est enregistrée pour cette semaine.";
+    if(!confirm(`Effacer toutes les activités et guerres : ${weekDates(week)} ?\n${alerte}\nCette action est définitive.`))return;
+    await update(ref(db,`weeks/${week}`),{points:null,entries:null,wars:null,warEntries:null,effaceLe:Date.now()});
+    $("weeklyReport").classList.add("hidden");
+    setStatus("ficheStatus","Activités de la semaine effacées.","good");
+  }catch(e){setStatus("ficheStatus",`Effacement impossible : ${e.message}`,"bad");}
+};
 </script>
 </body>
 </html>
