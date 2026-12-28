@@ -45,8 +45,10 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 8px
 <div class="row between" style="margin-top:16px"><label class="small muted" for="weekInput">Semaine suivie</label><input id="weekInput" type="week"></div>
 </div>
 
-<div class="panel">
-<h2>Enregistrer les points</h2>
+<div class="panel" id="dailyNotice"><h2 id="dailyTitle">Saisie du jour</h2><p class="note" id="dailyMessage">Les formulaires disponibles s'afficheront selon le jour.</p></div>
+
+<div class="panel hidden" id="activityEntryPanel">
+<h2>Activités de la guilde — saisie du samedi</h2>
 <div class="row">
 <select id="pointMember" style="flex:1;min-width:190px"></select>
 <input id="pointValue" type="number" min="0" step="1" placeholder="Points">
@@ -57,11 +59,12 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 8px
 <div id="pointStatus" class="status">Prêt.</div>
 </div>
 
-<div class="panel">
-<h2>Guerres de guilde — saisie par journée</h2>
+<div class="panel hidden" id="warEntryPanel">
+<h2 id="warEntryTitle">Guerre de guilde — saisie du jour</h2>
 <p class="note small">Enregistre séparément les points de chaque membre pour mercredi, vendredi et samedi. Ces points ne sont pas ajoutés aux 5 000 points des activités.</p>
 <div class="row">
-<select id="warDay" style="flex:1;min-width:160px"><option value="wednesday">Mercredi</option><option value="friday">Vendredi</option><option value="saturday">Samedi</option></select>
+<select id="warDay" style="display:none"><option value="wednesday">Mercredi</option><option value="friday">Vendredi</option><option value="saturday">Samedi</option></select>
+<span class="pill" id="warDayBadge">Jour de guerre</span>
 <select id="warMember" style="flex:1;min-width:190px"></select>
 <input id="warValue" type="number" min="0" step="1" placeholder="Points de guerre">
 <input id="warNote" type="text" placeholder="Note (facultatif)" style="flex:1">
@@ -145,6 +148,29 @@ function slug(s){return s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowe
 function setStatus(id,msg,kind=""){const el=$(id);el.textContent=msg;el.className="status "+kind;}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function selectedWeek(){return $("weekInput").value || weekNow();}
+function applyDailyForms(){
+  const day = new Date().getDay(); // 0 dimanche, 3 mercredi, 5 vendredi, 6 samedi
+  const schedule = {
+    3: {key:"wednesday", label:"Mercredi", war:true, activity:false},
+    5: {key:"friday", label:"Vendredi", war:true, activity:false},
+    6: {key:"saturday", label:"Samedi", war:true, activity:true}
+  };
+  const today = schedule[day];
+  $("activityEntryPanel").classList.toggle("hidden", !today?.activity);
+  $("warEntryPanel").classList.toggle("hidden", !today?.war);
+  if(today){
+    $("warDay").value = today.key;
+    $("warDayBadge").textContent = `Saisie automatique : ${today.label}`;
+    $("warEntryTitle").textContent = `Guerre de guilde — ${today.label}`;
+    $("dailyTitle").textContent = `Saisies disponibles : ${today.label}`;
+    $("dailyMessage").textContent = today.activity
+      ? "Aujourd'hui, remplis les points de la guerre du samedi et les points des activités hebdomadaires (objectif : 5 000 points par membre)."
+      : `Aujourd'hui, remplis uniquement les points de la guerre de guilde du ${today.label.toLowerCase()}. Les activités de la guilde seront disponibles samedi.`;
+  } else {
+    $("dailyTitle").textContent = "Aucune saisie prévue aujourd'hui";
+    $("dailyMessage").textContent = "Les saisies de guerre sont disponibles mercredi, vendredi et samedi. La saisie des 5 000 points d'activités est disponible uniquement le samedi.";
+  }
+}
 function pointsPath(){return `weeks/${selectedWeek()}/points`;}
 
 async function seedMembers(){
@@ -209,7 +235,7 @@ function watchData(){
   stopMembers=onValue(ref(db,"members"),s=>{members=s.val()||{};renderMembers();});
   stopPoints=onValue(ref(db,`weeks/${selectedWeek()}`),s=>{window.__weekData=s.val()||{};renderRanking(window.__weekData.points||{});renderWarTable();});
 }
-$("weekInput").value=weekNow(); $("weekInput").addEventListener("change",watchData);
+$("weekInput").value=weekNow(); applyDailyForms(); $("weekInput").addEventListener("change",watchData);
 const ADMIN_EMAILS = {
   "HACKEN": "hacken@vagence-7867c.firebaseapp.com",
   "DARCK KAY": "darckkay@vagence-7867c.firebaseapp.com",
@@ -230,6 +256,7 @@ $("addMember").onclick=async()=>{
   $("newMember").value="";setStatus("memberStatus","Membre ajouté.","good");
 };
 $("savePoints").onclick=async()=>{
+  if(new Date().getDay()!==6)return setStatus("pointStatus","La saisie des 5 000 points d'activités est ouverte uniquement le samedi.","bad");
   const memberId=$("pointMember").value, amount=Number($("pointValue").value);
   if(!memberId || !Number.isInteger(amount) || amount<=0)return setStatus("pointStatus","Choisis un membre et saisis un nombre entier de points supérieur à zéro.","bad");
   const week=selectedWeek(), entryRef=push(ref(db,`weeks/${week}/entries`));
@@ -243,7 +270,11 @@ $("savePoints").onclick=async()=>{
   }catch(e){setStatus("pointStatus",`Erreur : ${e.message}`,"bad");}
 };
 $("saveWar").onclick=async()=>{
-  const memberId=$("warMember").value, day=$("warDay").value, amount=Number($("warValue").value);
+  const todayDay = new Date().getDay();
+  const dayMap = {3:"wednesday",5:"friday",6:"saturday"};
+  const day = dayMap[todayDay];
+  const memberId=$("warMember").value, amount=Number($("warValue").value);
+  if(!day)return setStatus("warStatus","La saisie des guerres est ouverte uniquement mercredi, vendredi et samedi.","bad");
   if(!memberId||!Number.isInteger(amount)||amount<0)return setStatus("warStatus","Choisis un membre et saisis un nombre entier de points positif ou nul.","bad");
   try{
     const week=selectedWeek(), entryRef=push(ref(db,`weeks/${week}/warEntries`));
@@ -270,6 +301,7 @@ onAuthStateChanged(auth,async user=>{
     }
     $("loginPanel").classList.add("hidden");$("appPanel").classList.remove("hidden");
     $("adminLabel").textContent=`Connecté : ${user.email||user.uid}`;
+    applyDailyForms();
     await seedMembers();watchData();
   }catch(e){setStatus("loginStatus",`Accès refusé : ${e.message}`,"bad");await signOut(auth);}
 });
